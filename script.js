@@ -6,7 +6,7 @@ const WA_NUMBER = "6281280408910"; // nomor WhatsApp Haris (format 62..., tanpa 
 /* ---------- Fungsi bantu ---------- */
 const $ = (sel) => document.querySelector(sel);
 const waLink = (msg) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
-const openWa = (msg) => window.open(waLink(msg), "_blank", "noopener");
+const openWa = (msg) => window.open(waLink(msg), "_blank", "noopener,noreferrer");
 
 /* ---------- Tahun di footer & nomor WA yang tampil ---------- */
 const yearEl = $("#year");
@@ -19,7 +19,7 @@ document.querySelectorAll(".js-wa").forEach((el) => {
   const msg = el.dataset.msg || "Halo, saya ingin bertanya tentang asuransi kerugian.";
   el.href = waLink(msg);
   el.target = "_blank";
-  el.rel = "noopener";
+  el.rel = "noopener noreferrer";
 });
 
 /* ---------- Menu HP (hamburger) ---------- */

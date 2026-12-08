@@ -46,9 +46,17 @@ img, svg { max-width: 100%; }
 .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--ink); font-size: 1.25rem; }
 .brand b { color: var(--primary); }
-.nav-links { display: flex; align-items: center; gap: 1.5rem; }
-.nav-links a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 500; }
+.nav-links { display: flex; align-items: center; gap: 1.75rem; }
+.nav-links a:not(.btn) { position: relative; color: var(--ink); text-decoration: none; font-weight: 500; padding: .35rem 0; }
+.nav-links a:not(.btn)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px;
+  background: var(--primary); transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+}
 .nav-links a:not(.btn):hover { color: var(--primary); }
+.nav-links a:not(.btn):hover::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); }
+.nav-links a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+.nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border-radius: 999px; padding: .55rem 1.15rem; font-weight: 600; margin-left: .25rem; }
+.nav-cta .wa-icon { flex-shrink: 0; }
 .nav-toggle { display: none; background: none; border: 0; cursor: pointer; padding: .5rem; }
 .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--ink); margin: 5px 0; transition: .3s; }
 
@@ -159,7 +167,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); b
   }
   .nav-links.open { display: flex; }
   .nav-links a { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+  .nav-links a:not(.btn)::after { display: none; }
+  .nav-links a[aria-current="page"] { border-left: 3px solid var(--primary); padding-left: .75rem; }
   .nav-links .btn { margin: .8rem 0; border-bottom: 0; }
+  .nav-cta { margin-left: 0; padding: .8rem 1rem; }
   .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-toggle.open span:nth-child(2) { opacity: 0; }
   .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
