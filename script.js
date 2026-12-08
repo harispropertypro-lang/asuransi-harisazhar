@@ -69,7 +69,7 @@ if (quoteForm) quoteForm.addEventListener("submit", (e) => {
 });
 
 /* ---------- Animasi muncul saat di-scroll ---------- */
-const revealEls = document.querySelectorAll(".card, .steps li, .faq details, .panel, .link-card");
+const revealEls = document.querySelectorAll(".card, .steps li, .faq details, .panel, .link-card, .why-item");
 if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
