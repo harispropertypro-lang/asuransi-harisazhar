@@ -402,7 +402,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .sidebar h3 { font-size: 1rem; margin-bottom: .2rem; color: var(--navy); }
 .sidebar ul { list-style: none; display: grid; gap: .45rem; }
 .sidebar a { text-decoration: none; }
-.sidebar a.active { font-weight: 700; color: var(--navy); }
+.sidebar a.active, .sidebar .active { font-weight: 700; color: var(--navy); }
 @media (max-width: 960px) {
   .page-layout { grid-template-columns: 1fr; }
   .sidebar { position: static; }
