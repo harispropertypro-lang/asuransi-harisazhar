@@ -1,0 +1,102 @@
+name: SEO sync (sitemap + IndexNow)
+
+# Setiap kali halaman (index.html) berubah atau bertambah di main:
+# 1) tambahkan halaman baru ke sitemap.xml dan perbarui lastmod halaman yang berubah
+# 2) beri tahu Bing/Yandex lewat IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '**/index.html']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-sync
+  cancel-in-progress: false
+
+env:
+  SITE: https://asuransi.harisazhar.com
+  INDEXNOW_KEY: 658aa15d28da003029678b78b17f3d4a
+
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Perbarui sitemap
+        id: sitemap
+        shell: python
+        run: |
+          import os, re, subprocess, datetime, glob
+          site = os.environ["SITE"]
+          before = "${{ github.event.before }}"
+          after = "${{ github.sha }}"
+          zero = "0" * 40
+          if before == zero:
+              changed = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
+          else:
+              changed = subprocess.run(["git", "diff", "--name-only", before, after], capture_output=True, text=True).stdout.split()
+          def url_of(path):
+              if path == "index.html":
+                  return site + "/"
+              if path.endswith("/index.html"):
+                  return site + "/" + path[: -len("index.html")]
+              return None
+          changed_urls = [u for u in (url_of(p) for p in changed) if u]
+          pages = sorted(
+              [p for p in glob.glob("*/index.html")] + (["index.html"] if os.path.exists("index.html") else [])
+          )
+          all_urls = [url_of(p) for p in pages]
+          today = datetime.date.today().isoformat()
+          xml = open("sitemap.xml", encoding="utf-8").read()
+          for u in all_urls:
+              if "<loc>%s</loc>" % u not in xml:
+                  entry = "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <priority>0.7</priority>\n  </url>\n" % (u, today)
+                  xml = xml.replace("</urlset>", entry + "</urlset>")
+          for u in changed_urls:
+              pat = re.compile(r"(<loc>%s</loc>\s*<lastmod>)[^<]*(</lastmod>)" % re.escape(u))
+              xml = pat.sub(r"\g<1>%s\g<2>" % today, xml)
+          open("sitemap.xml", "w", encoding="utf-8").write(xml)
+          with open("changed_urls.txt", "w") as f:
+              f.write("\n".join(changed_urls))
+          print("URL berubah:", changed_urls)
+
+      - name: Commit sitemap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Sitemap tidak berubah"
+          else
+            git commit -m "Sitemap: perbarui lastmod otomatis"
+            git push origin HEAD:main
+          fi
+
+      - name: Ping IndexNow (Bing, Yandex)
+        run: |
+          if [ ! -s changed_urls.txt ]; then echo "Tidak ada URL berubah"; exit 0; fi
+          # beri waktu deploy Hostinger selesai sebelum mesin pencari mengambil halaman
+          sleep 90
+          python3 - <<'PY'
+          import json, os, urllib.request
+          site = os.environ["SITE"]
+          urls = [u for u in open("changed_urls.txt").read().split("\n") if u]
+          body = json.dumps({
+              "host": site.replace("https://", ""),
+              "key": os.environ["INDEXNOW_KEY"],
+              "keyLocation": "%s/%s.txt" % (site, os.environ["INDEXNOW_KEY"]),
+              "urlList": urls,
+          }).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print("IndexNow status:", r.status)
+          except Exception as e:
+              print("IndexNow gagal (tidak fatal):", e)
+          PY
