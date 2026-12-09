@@ -65,6 +65,7 @@ if (quoteForm) quoteForm.addEventListener("submit", (e) => {
 
   let msg = `Halo, saya ${name} dari ${city}.\nSaya ingin penawaran asuransi ${type}.`;
   if (note) msg += `\nKeterangan: ${note}`;
+  msg += `\n${location.origin}${location.pathname}`; // pesan WA diakhiri URL halaman
   openWa(msg);
 });
 

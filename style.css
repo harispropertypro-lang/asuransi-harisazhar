@@ -189,6 +189,9 @@ h3 { font-weight: 700; letter-spacing: -.005em; }
 .card-more .ico { width: 18px; height: 18px; transition: transform .3s; }
 .card:hover .card-more .ico { transform: translateX(4px); }
 a.card-more { text-decoration: none; }
+.card-actions { margin-top: auto; padding-top: 1.3rem; display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; justify-content: space-between; }
+.card-actions .card-more { margin-top: 0; padding-top: 0; }
+.card-wa { color: var(--teal); }
 
 /* ===== Mengapa memilih saya ===== */
 .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; align-items: center; }
