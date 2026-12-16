@@ -396,17 +396,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .cta-box p { color: rgba(243, 233, 235, .78) !important; margin-bottom: 1.4rem; }
 .cta-box .btn-wa { display: inline-flex; background: var(--gold); border-color: var(--gold); color: var(--navy); }
 .cta-box .btn-wa:hover { background: #cf9a66; border-color: #cf9a66; }
-.page-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 3.5rem; align-items: start; }
-.sidebar { position: sticky; top: 96px; display: grid; gap: 1rem; }
-.sidebar .panel { padding: 1.5rem; box-shadow: var(--shadow-sm); }
-.sidebar h3 { font-size: 1rem; margin-bottom: .2rem; color: var(--navy); }
-.sidebar ul { list-style: none; display: grid; gap: .45rem; }
-.sidebar a { text-decoration: none; }
-.sidebar a.active, .sidebar .active { font-weight: 700; color: var(--navy); }
-@media (max-width: 960px) {
-  .page-layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; }
-}
+.page-single > .prose { margin-inline: auto; }
 @media (max-width: 720px) {
   .page-hero { padding: 2.6rem 0 3.2rem; }
 }
@@ -443,6 +433,5 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .toc li { margin-bottom: .3rem !important; }
 .country-list { columns: 3 110px; column-gap: 1.5rem; }
 .sources li { font-size: .92rem; }
-@media (max-width: 960px) { .page-layout { grid-template-columns: minmax(0, 1fr); } }
 .prose { min-width: 0; }
 .compare.compare-2 { min-width: 0; }
